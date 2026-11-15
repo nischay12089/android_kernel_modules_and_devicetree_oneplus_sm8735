@@ -483,7 +483,7 @@ static int store_current_shutdown_record(struct notifier_block *nb, unsigned lon
 	write_flash(bdev, ki_pos, &current_shutdown_record, LENGTH_SHUTDOWN_RECORD);
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
-	blkdev_put(bdev, NULL);
+	blkdev_put(bdev, THIS_MODULE); /* same holder as blkdev_get_by_dev(), or the EXCL claim leaks */
 #else
 	blkdev_put(bdev, FMODE_READ | FMODE_WRITE | FMODE_EXCL);
 #endif
@@ -1128,7 +1128,7 @@ static int restore_thread(void *arg)
 		}
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
-		blkdev_put(bdev, NULL);
+		blkdev_put(bdev, THIS_MODULE); /* same holder as blkdev_get_by_dev(), or the EXCL claim leaks */
 #else
 		blkdev_put(bdev, FMODE_READ | FMODE_WRITE | FMODE_EXCL);
 #endif
